@@ -1,0 +1,8 @@
+{
+    "source_repo": "pirafrank/checkhealth",
+    "maintainer": "Francesco Pira <dev@fpira.com>",
+    "description": "Checks whether the tools in your toolbelt are installed",
+    "url": "https://github.com/pirafrank/checkhealth",
+    "category": "utils",
+    "license": "MIT"
+}
