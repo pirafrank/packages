@@ -70,7 +70,7 @@ jobs:
       - name: Load app config
         id: config
         run: |
-          CONFIG=$(grep -v '//' "configurations/${{ steps.resolve.outputs.app_name }}.jsonc" | jq -r '.')
+          CONFIG=$(grep -v '^[[:space:]]*//' "configurations/${{ steps.resolve.outputs.app_name }}.jsonc" | jq -r '.')
           echo "source_repo=$(echo "$CONFIG"  | jq -r '.source_repo')"  >> "$GITHUB_OUTPUT"
           echo "description=$(echo "$CONFIG"  | jq -r '.description')"  >> "$GITHUB_OUTPUT"
           echo "maintainer=$(echo "$CONFIG"   | jq -r '.maintainer')"   >> "$GITHUB_OUTPUT"
@@ -81,7 +81,7 @@ jobs:
       - name: Load matrix
         id: matrix
         run: |
-          echo "matrix=$(grep -v '//' "matrices/yum/${{ steps.resolve.outputs.app_name }}.matrix.jsonc" | jq -c '.')" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(grep -v '^[[:space:]]*//' "matrices/yum/${{ steps.resolve.outputs.app_name }}.matrix.jsonc" | jq -c '.')" >> "$GITHUB_OUTPUT"
 
   download_and_package:
     name: Download and package (${{ matrix.rpm_arch }})
