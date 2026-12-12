@@ -8,6 +8,7 @@ Home of my tools for package managers for popular Linux distributions:
 
 ## Published apps
 
+- [checkhealth](https://github.com/pirafrank/checkhealth)
 - [poof](https://github.com/pirafrank/poof)
 - [vault-conductor](https://github.com/pirafrank/vault-conductor)
 
@@ -187,3 +188,12 @@ To also remove the repository:
 sed -i '/pkg\.fpira\.com\/apk/d' /etc/apk/repositories
 rm -f /etc/apk/keys/signing-key.rsa.pub
 ```
+
+## Sibling projects
+
+- [🍺 pirafrank's Homebrew Tap](https://github.com/pirafrank/homebrew-tap), Formulae for my CLI tools
+- [💫 AURA - Arch User Repository Automation](https://github.com/pirafrank/aura), AUR repositories for my CLI tools
+
+## License
+
+MIT
