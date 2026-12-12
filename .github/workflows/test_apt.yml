@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 1
 
       - name: Install Docker
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Build APT test images
         run: |
