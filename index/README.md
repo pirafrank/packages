@@ -7,7 +7,7 @@ at [pkg.fpira.com](https://pkg.fpira.com).
 
 It generates the `index.html` file to sysout.
 
-It does it by converting the [repo/README.md](../README.md) file in the upper directory.
+It does it by converting the [REPOSITORY.md](../REPOSITORY.md) file in the upper directory.
 
 ## `deploy.sh`
 

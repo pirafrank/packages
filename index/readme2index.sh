@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 # readme2index.sh
-# Converts a Markdown README to index.html using the same HTML/CSS
+# Converts a Markdown file (default: ../REPOSITORY.md) to index.html using the same HTML/CSS
 # design as generate-pkg-index.sh
 #
 # Usage: ./readme2index.sh > index.html
-# Or:    ./readme2index.sh --input path/to/README.md --app-name packages > index.html
-# Or:    README=/path/to/README.md APP_NAME=packages ./readme2index.sh > index.html
+# Or:    ./readme2index.sh --input path/to/REPOSITORY.md --app-name packages > index.html
+# Or:    README=/path/to/REPOSITORY.md APP_NAME=packages ./readme2index.sh > index.html
 
 set -euo pipefail
 
@@ -16,7 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Defaults (can be overridden via env vars or CLI flags)
 # ---------------------------------------------------------------------------
 
-README_FILE="${README:-${SCRIPT_DIR}/../README.md}"
+README_FILE="${README:-${SCRIPT_DIR}/../REPOSITORY.md}"
 APP_NAME="${APP_NAME:-packages}"
 MAINTAINER="${MAINTAINER:-Francesco Pira <dev@fpira.com>}"
 MAINTAINER_URL="${MAINTAINER_URL:-https://github.com/pirafrank/${APP_NAME}}"
@@ -29,7 +29,7 @@ while [[ $# -gt 0 ]]; do
     --maintainer)     MAINTAINER="$2";     shift 2 ;;
     --maintainer-url) MAINTAINER_URL="$2"; shift 2 ;;
     --help|-h)
-      echo "Usage: $0 [--input README.md] [--app-name NAME] [--maintainer NAME] [--maintainer-url URL]"
+      echo "Usage: $0 [--input FILE.md] [--app-name NAME] [--maintainer NAME] [--maintainer-url URL]"
       exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 1 ;;
   esac

@@ -1,193 +1,62 @@
 # pirafrank's APT/YUM/APK package repository
 
-Home of my tools for package managers for popular Linux distributions:
+A solution to automate updates and asset publishing to your APT, YUM/DNF, and APK repositories.
 
-[Debian/Ubuntu-based systems (APT)](#debian-and-ubuntu-apt) |
-[Red Hat-based systems (DNF/YUM)](#fedora-rhel-centos-amazon-linux) |
-[Alpine Linux (APK)](#alpine-linux-apk)
+## How it works
 
-## Published apps
+3 workflows run on the `new_release` `repository_dispatch` event or can be
+started manually with an app name and release tag.
 
-- [checkhealth](https://github.com/pirafrank/checkhealth)
-- [poof](https://github.com/pirafrank/poof)
-- [vault-conductor](https://github.com/pirafrank/vault-conductor)
+They read the app's metadata and platform matrix, then create one packaging job
+per matrix entry. Each job downloads the matching release archive, verifies its
+GitHub SHA-256 digest, extracts the executable, and builds the package:
 
-## Debian and Ubuntu (APT)
+- APT builds `.deb` packages for the configured Debian architectures.
+- APK builds `.apk` packages for each configured Alpine version and
+  architecture, then indexes and signs the repositories.
+- YUM builds `.rpm` packages for the configured architectures and publishes
+  the supported distribution repositories.
 
-### Supported architectures
+Additionally:
 
-- `amd64` (`x86_64`)
-- `arm64` (`aarch64`)
-- `armhf` (`armv7`)
-- `i386` (`i686`)
-- `riscv64` (`riscv64gc`)
+- the app version is the release tag without its leading `v`.
+- upstream releases must provide archives named `<app>-<version>-<target>.tar.gz`.
+- each archive must contain an executable named `<app>`. You should add only
+targets that actually exist in the app's release.
+- the APT and YUM workflows also reject GNU/Linux binaries whose GLIBC requirement exceeds the matrix's `glibc_max` ceiling.
 
-### Supported distributions
+## Available packages
 
-- Debian 9 (stretch) and newer
-- Ubuntu 16.04 (xenial) and newer
+Packages managed by this repository are available via [pkg.fpira.com](https://pkg.fpira.com).
 
-### Install
+Check [REPOSITORY.md](./REPOSITORY.md) for a list of available packages, their supported platforms, and the commands to install them.
 
-```sh
-curl -fsSL https://pkg.fpira.com/apt/gpg.pub \
-  | sudo gpg --dearmor -o /usr/share/keyrings/pkg.fpira.com.gpg
-echo "deb [signed-by=/usr/share/keyrings/pkg.fpira.com.gpg] https://pkg.fpira.com/apt stable main" \
-  | sudo tee /etc/apt/sources.list.d/pkg.fpira.com.list
-sudo apt update && sudo apt install <APPNAME>
-```
+## Adding a new tool
 
-### Uninstall
+To make a tool available through all three package repositories, add these
+four files. Use the same app name in every filename and in the upstream
+archive names:
 
-Uninstall the package by running:
+1. `configurations/<app>.jsonc` — package metadata: `source_repo` (GitHub
+   `owner/repo`), `maintainer`, `description`, `url`, `category`, and `license`.
+2. `matrices/apt/<app>.matrix.jsonc` — include one entry per GNU/Linux target
+   to package. Each entry has `arch`, `target`, and `glibc_max`.
+3. `matrices/apk/<app>.matrix.jsonc` — include one entry per supported musl
+   target and Alpine version. Each entry has `apk_arch`, `target`, and
+   `alpine_version`.
+4. `matrices/yum/<app>.matrix.jsonc` — include one entry per GNU/Linux target
+   to package. Each entry has `rpm_arch`, `target`, and `glibc_max`.
 
-```sh
-sudo apt remove <APPNAME>
-```
+Copy the structure of an existing app's files, and make sure every matrix
+`target` has a matching release archive. For example, an x86-64 GNU/Linux
+entry uses the target `x86_64-unknown-linux-gnu`, which requires the release
+archive `<app>-<version>-x86_64-unknown-linux-gnu.tar.gz`. Use musl targets
+(e.g. `x86_64-unknown-linux-musl`) for APK packages. Set `glibc_max` to the
+highest GLIBC requirement allowed for the binary; the APT/YUM workflow fails
+if the binary needs a newer GLIBC.
 
-To also remove the repository:
-
-```sh
-sudo rm /etc/apt/sources.list.d/pkg.fpira.com.list /usr/share/keyrings/pkg.fpira.com.gpg
-sudo apt update
-```
-
-## Fedora, RHEL, CentOS, Amazon Linux
-
-### Supported architectures
-
-- `x86_64`
-- `aarch64`
-
-### Supported distributions
-
-- Fedora 24 and newer
-- RHEL 8 / CentOS 8 / CentOS Stream 8
-- RHEL 9 / CentOS Stream 9
-- Amazon Linux 2
-- Amazon Linux 2023
-
-### Install
-
-**RHEL 9 / CentOS Stream 9 / Fedora 36+:**
-
-```sh
-sudo rpm --import https://pkg.fpira.com/yum/gpg.pub
-sudo tee /etc/yum.repos.d/pirafrank.repo << EOF
-[pirafrank]
-name=pirafrank
-baseurl=https://pkg.fpira.com/yum/el9/$(uname -m)/
-enabled=1
-gpgcheck=1
-gpgkey=https://pkg.fpira.com/yum/gpg.pub
-EOF
-sudo dnf install <APPNAME>
-```
-
-**RHEL 8 / CentOS 8 / CentOS Stream 8 / Fedora 24-35:**
-
-```sh
-sudo rpm --import https://pkg.fpira.com/yum/gpg.pub
-sudo tee /etc/yum.repos.d/pirafrank.repo << EOF
-[pirafrank]
-name=pirafrank
-baseurl=https://pkg.fpira.com/yum/el8/$(uname -m)/
-enabled=1
-gpgcheck=1
-gpgkey=https://pkg.fpira.com/yum/gpg.pub
-EOF
-sudo dnf install <APPNAME>
-```
-
-**Amazon Linux 2023:**
-
-```sh
-sudo rpm --import https://pkg.fpira.com/yum/gpg.pub
-sudo tee /etc/yum.repos.d/pirafrank.repo << EOF
-[pirafrank]
-name=pirafrank
-baseurl=https://pkg.fpira.com/yum/amzn2023/$(uname -m)/
-enabled=1
-gpgcheck=1
-gpgkey=https://pkg.fpira.com/yum/gpg.pub
-EOF
-sudo dnf install <APPNAME>
-```
-
-**Amazon Linux 2:**
-
-```sh
-sudo rpm --import https://pkg.fpira.com/yum/gpg.pub
-sudo tee /etc/yum.repos.d/pirafrank.repo << EOF
-[pirafrank]
-name=pirafrank
-baseurl=https://pkg.fpira.com/yum/amzn2/$(uname -m)/
-enabled=1
-gpgcheck=1
-gpgkey=https://pkg.fpira.com/yum/gpg.pub
-EOF
-sudo yum install <APPNAME>
-```
-
-### Uninstall
-
-```sh
-# on newer systems:
-sudo dnf remove <APPNAME>
-# or on older distributions:
-sudo yum remove <APPNAME>
-```
-
-To also remove the repository:
-
-```sh
-sudo rm /etc/yum.repos.d/pirafrank.repo
-```
-
-## Alpine Linux (APK)
-
-### Supported architectures
-
-- `x86_64`
-- `aarch64`
-- `armv7`
-- `riscv64`
-
-### Supported versions
-
-We support the latest four stable Alpine in the repository.
-
-- Alpine 3.23
-- Alpine 3.22
-- Alpine 3.21
-- Alpine 3.20
-
-You can always use other install methods (e.g. install script, or manual download
-from releases) to bring musl builds to older Alpine versions.
-
-### Install
-
-```sh
-wget -q -O /etc/apk/keys/signing-key.rsa.pub \
-  https://pkg.fpira.com/apk/signing-key.rsa.pub
-ALPINE_VERSION=$(cat /etc/alpine-release | cut -d. -f1,2)
-echo "https://pkg.fpira.com/apk/v${ALPINE_VERSION}" \
-  >> /etc/apk/repositories
-apk update && apk add <APPNAME>
-```
-
-### Uninstall
-
-```sh
-apk del <APPNAME>
-```
-
-To also remove the repository:
-
-```sh
-sed -i '/pkg\.fpira\.com\/apk/d' /etc/apk/repositories
-rm -f /etc/apk/keys/signing-key.rsa.pub
-```
+No workflow changes are needed for a tool that follows these metadata, matrix,
+and release-archive conventions.
 
 ## Sibling projects
 
